@@ -100,7 +100,8 @@ void getCurrentRunningFileName() {
     VL_NVRAM_DATA pNvRamData ;
     FILE fp_old = *stdout;  // preserve the original stdout
     // redirect stdout to null to avoid printing debug prints from other modules
-    *stdout = *fopen("/dev/null","w");
+    FILE *fp_new = fopen("/dev/null","w"); //CID:18165 - Resource leak
+    *stdout = (fp_new != NULL) ? *fp_new : *stdout;
     #if defined(USE_PACE_MFR)
         pace_mfr_init();
         result = pace_mfr_read_normal_nvram(eType, &pNvRamData);
@@ -125,7 +126,9 @@ void getCurrentRunningFileName() {
     if ( VL_MFR_API_RESULT_SUCCESS == result ) {
          printf("%s\n" , pNvRamData.pData);
     } 
-
+    if ( fp_new != NULL ) {
+         fclose (fp_new); //CID:18165 - Resource leak
+    }
     return ;
 }
 
@@ -136,7 +139,8 @@ void getCurrentFlashedFileName() {
     VL_NVRAM_DATA pNvRamData ;
     FILE fp_old = *stdout;  // preserve the original stdout
     // redirect stdout to null to avoid printing debug prints from other modules
-    *stdout = *fopen("/dev/null","w");
+    FILE *fp_new = fopen("/dev/null","w"); //CID:18446 - Resource leak
+    *stdout = ( fp_new != NULL ) ? *fp_new : *stdout;
     #if defined(USE_PACE_MFR)
         pace_mfr_init();
         result = pace_mfr_read_normal_nvram(eType, &pNvRamData);
@@ -163,6 +167,9 @@ void getCurrentFlashedFileName() {
              printf("%s\n" , pNvRamData.pData);
          else
              getCurrentRunningFileName();
+    }
+    if ( fp_new != NULL ) {
+         fclose (fp_new); //CID:18446 - Resource leak
     }
     return ;
 }
